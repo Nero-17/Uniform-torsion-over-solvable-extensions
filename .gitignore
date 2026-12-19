@@ -1,0 +1,9 @@
+.lake/
+*.olean
+*.ilean
+*.c
+proof-*/
+tmp*/
+events/
+q473-current-20261219.tgz
+_extract/
