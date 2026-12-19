@@ -1,0 +1,54 @@
+@@constituent_open
+by
+  have ho : IsOpen (Lat : Set (N → ℚ_[p])) :=
+    open_of_span Lat (integral_full (p := p) (N := N))
+  exact ho.preimage (continuous_subtype_val : Continuous fun x : W => x.val)
+@@constituent_compact
+by
+  have hc : Continuous fun x : ℤ_[p] => (x : ℚ_[p]) := by
+    apply Isometry.continuous
+    apply Isometry.of_dist_eq
+    intro x y
+    rw [dist_eq_norm, dist_eq_norm, ← PadicInt.coe_sub]
+    <;> rfl
+  have hi : Continuous (integralInclusion (p := p) (ι := N)) := by
+    apply continuous_pi
+    intro i
+    exact hc.comp (continuous_apply i)
+  have hk : IsCompact (Lat : Set (N → ℚ_[p])) := isCompact_range hi
+  have hwc : IsClosed (W : Set (N → ℚ_[p])) := W.closed_of_finiteDimensional
+  exact hwc.isClosedEmbedding_subtypeVal.isCompact_preimage hk
+@@constituent_stable
+by
+  change x.val ∈ Lat at hx
+  obtain ⟨y, hy⟩ := hx
+  change rationalAction H g x.val ∈ Lat
+  refine ⟨g.val.val *ᵥ y, ?_⟩
+  rw [integral_action H g y, hy]
+@@constituent_continuous
+by
+  have hc : Continuous fun x : ℤ_[p] => (x : ℚ_[p]) := by
+    apply Isometry.continuous
+    apply Isometry.of_dist_eq
+    intro x y
+    rw [dist_eq_norm, dist_eq_norm, ← PadicInt.coe_sub]
+    <;> rfl
+  have hm : Continuous fun z : H × W => z.1.val.val := by
+    first
+    | fun_prop
+    | exact Units.continuous_val.comp (continuous_subtype_val.comp continuous_fst)
+  have hv : Continuous fun z : H × W => z.2.val :=
+    continuous_subtype_val.comp continuous_snd
+  have ha : Continuous fun z : H × W => rationalAction H z.1 z.2.val := by
+    change Continuous fun z : H × W =>
+      ((algebraMap ℤ_[p] ℚ_[p]).mapMatrix z.1.val.val) *ᵥ z.2.val
+    apply continuous_pi
+    intro i
+    simp only [Matrix.mulVec, dotProduct]
+    apply continuous_finsetSum
+    intro j _
+    apply Continuous.mul
+    · change Continuous fun z : H × W => (↑(z.1.val.val i j) : ℚ_[p])
+      exact hc.comp ((continuous_apply j).comp ((continuous_apply i).comp hm))
+    · exact (continuous_apply j).comp hv
+  exact ha.subtype_mk (fun z => hw z.1 trivial ⟨z.2.val, z.2.property, rfl⟩)

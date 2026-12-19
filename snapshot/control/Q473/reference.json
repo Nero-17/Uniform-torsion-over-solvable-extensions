@@ -1,0 +1,6 @@
+{
+  "constituent_open": "(open_of_span Lat integral_full).preimage continuous_subtype_val",
+  "constituent_compact": "by\n  have c : Continuous (integralInclusion (p := p) (ι := N)) := by\n    apply continuous_pi\n    intro i\n    exact continuous_subtype_val.comp (continuous_apply i)\n  have compact : IsCompact (Lat : Set (N → ℚ_[p])) := isCompact_range c\n  exact W.closed_of_finiteDimensional.isClosedEmbedding_subtypeVal.isProperMap.isCompact_preimage compact",
+  "constituent_stable": "by\n  obtain ⟨y,hy⟩ := hx\n  change integralInclusion y = x.val at hy\n  change rationalAction H g x.val ∈ Lat\n  exact ⟨g.val.val *ᵥ y,by rw [integral_action,hy]⟩",
+  "constituent_continuous": "by\n  apply Continuous.subtype_mk\n  apply continuous_pi\n  intro i\n  change Continuous fun z : H × W => ∑ j : N,\n    ((z.1.val.val i j : ℤ_[p]) : ℚ_[p]) * z.2.val j\n  apply continuous_finsetSum\n  intro j _\n  have c : Continuous (fun z : H × W => z.1.val.val) :=\n    Units.continuous_val.comp (continuous_subtype_val.comp continuous_fst)\n  exact (continuous_subtype_val.comp (c.matrix_elem i j)).mul\n    ((continuous_apply j).comp (continuous_subtype_val.comp continuous_snd))"
+}

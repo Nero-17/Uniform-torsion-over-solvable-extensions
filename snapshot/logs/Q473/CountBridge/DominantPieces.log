@@ -1,0 +1,1 @@
+$ lean -j 1 -o .lake/build/lib/lean/Q473/CountBridge/DominantPieces.olean Q473/CountBridge/DominantPieces.lean

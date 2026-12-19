@@ -1,0 +1,42 @@
+import Q473Plus.Exact.SaturatedReduction
+import Q473Plus.Exact.ResidualSolvable
+namespace Q473Plus.Exact
+open Matrix Module
+variable {p : ℕ} [Fact p.Prime] {N : Type} [Fintype N] [DecidableEq N]
+    (H : Subgroup (Matrix.GeneralLinearGroup N ℤ_[p]))
+variable (W : Submodule ℚ_[p] (N → ℚ_[p])) (hw : stableUnder (rationalAction H) ⊤ W)
+local notation "Lat" => LinearMap.range (integralInclusion (p := p) (ι := N))
+set_option maxHeartbeats 800000
+
+noncomputable def constituentLattice : Submodule ℤ_[p] W :=
+  (Lat).comap (W.subtype.restrictScalars ℤ_[p])
+
+theorem constituent_open : IsOpen (constituentLattice W : Set W) := {{constituent_open}}
+
+theorem constituent_compact : IsCompact (constituentLattice W : Set W) := {{constituent_compact}}
+
+noncomputable def constituentAction (stable : stableUnder (rationalAction H) ⊤ W) :
+    H →* Module.End ℚ_[p] W where
+  toFun g := ((rationalAction H g).comp W.subtype).codRestrict W
+    (fun x => stable g trivial ⟨x.val,x.property,rfl⟩)
+  map_one' := by
+    apply LinearMap.ext
+    intro x
+    apply Subtype.ext
+    change rationalAction H 1 x.val = x.val
+    rw [map_one];rfl
+  map_mul' g h := by
+    apply LinearMap.ext
+    intro x
+    apply Subtype.ext
+    change rationalAction H (g*h) x.val = rationalAction H g (rationalAction H h x.val)
+    rw [map_mul];rfl
+include hw in
+theorem constituent_stable (g : H) (x : W) (hx : x ∈ constituentLattice W) :
+    constituentAction H W hw g x ∈ constituentLattice W := {{constituent_stable}}
+
+include hw in
+theorem constituent_continuous :
+    Continuous fun z : H × W => constituentAction H W hw z.1 z.2 := {{constituent_continuous}}
+
+end Q473Plus.Exact

@@ -1,0 +1,7 @@
+$ lean -j 1 -o .lake/build/lib/lean/Q473/PolarBridge/Unpolarized.olean Q473/PolarBridge/Unpolarized.lean
+Q473/PolarBridge/Unpolarized.lean:68:33: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Q473/PolarBridge/Unpolarized.lean:68:33: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`

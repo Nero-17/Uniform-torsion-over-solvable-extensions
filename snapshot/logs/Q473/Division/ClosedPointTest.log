@@ -1,0 +1,1 @@
+$ lean -j 1 -o .lake/build/lib/lean/Q473/Division/ClosedPointTest.olean Q473/Division/ClosedPointTest.lean

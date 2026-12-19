@@ -1,0 +1,62 @@
+$ lean -j 1 -o .lake/build/lib/lean/Q473/Division/IsogenySmooth.olean Q473/Division/IsogenySmooth.lean
+Q473/Division/IsogenySmooth.lean:90:28: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  𝟙 ?m.111 ≫ ?f
+in the target expression
+  𝟙 (Spec ↧(AlgebraicClosure K)) ≫ (geometricSpec K).hom = (geometricSpec K).hom
+
+K : Type
+inst✝ : Field K
+A B : AbelianVariety K
+P : PullbackModel A (geometricSpec K).hom
+Q : PullbackModel B (geometricSpec K).hom
+f : GroundMap A B
+hs : Function.Surjective ⇑f.pts
+T : Over (Spec ↧(AlgebraicClosure K)) := CMBasePoint (AlgebraicClosure K)
+⊢ 𝟙 (Spec ↧(AlgebraicClosure K)) ≫ (geometricSpec K).hom = (geometricSpec K).hom
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    (geometricSpec K).hom
+  has type
+    (geometricSpec K).left ⟶ Spec ↧K
+  but is expected to have type
+    Spec ↧(AlgebraicClosure K) ⟶ Spec ↧K
+  in the application
+    𝟙 (Spec ↧(AlgebraicClosure K)) ≫ (geometricSpec K).hom
+Q473/Division/IsogenySmooth.lean:97:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (PullbackModel.eval ?Q ?T) (((liftMap ?P ?Q ?f).app ?T) ?x)
+in the target expression
+  (B.restrict base.hom) ((Q.eval T) (((liftMap P Q f).app T) x)) = (B.restrict base.hom) ((Q.eval T) y)
+
+K : Type
+inst✝ : Field K
+A B : AbelianVariety K
+P : PullbackModel A (geometricSpec K).hom
+Q : PullbackModel B (geometricSpec K).hom
+f : GroundMap A B
+hs : Function.Surjective ⇑f.pts
+T : Over (Spec ↧(AlgebraicClosure K)) := CMBasePoint (AlgebraicClosure K)
+base : geometricSpec K ≅ (Over.map (geometricSpec K).hom).obj T := Over.isoMk (Iso.refl (geometricSpec K).left) ⋯
+y : Q.variety.sections (CMBasePoint (AlgebraicClosure K))
+a : A.Points
+ha : f.pts a = (B.restrict base.hom) ((Q.eval T) y)
+x : P.variety.sections T
+hx : (A.restrict base.hom) ((P.eval T) x) = a
+⊢ (B.restrict base.hom) ((Q.eval T) (((liftMap P Q f).app T) x)) = (B.restrict base.hom) ((Q.eval T) y)
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    T
+  has type
+    Over (Spec ↧(AlgebraicClosure K))
+  but is expected to have type
+    Over (geometricSpec K).left
+  in the application
+    (Over.map (geometricSpec K).hom).obj T
+Q473/Division/IsogenySmooth.lean:118:24: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  (@Surjective ⊓ @Flat ⊓ @QuasiCompact).IsStableUnderBaseChange
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+exit=1
