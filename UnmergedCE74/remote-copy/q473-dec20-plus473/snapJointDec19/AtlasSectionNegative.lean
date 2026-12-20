@@ -1,0 +1,51 @@
+import AtlasSectionRatio
+import AtlasSectionProjective
+import AtlasSectionFrameSpan
+import AtlasSectionGlueTransfer
+import AtlasSectionPointEval
+namespace Q473Plus.Effect.Payload.GeometricFamily.Ranked.ChildTags
+open Atlas Atlas.Query CategoryTheory AlgebraicGeometry CategoryTheory.Limits
+variable {K L T Ω : Type} [Field K] [Field L] [Field T] [Field Ω] [Algebra L Ω]
+  [Algebra K L] [Algebra K Ω] [IsScalarTower K L Ω] [IsAlgClosed Ω]
+  [Algebra L T] [IsAlgClosed T] {X : Scheme.{0}} [IsIntegral X]
+set_option maxHeartbeats 4000000
+theorem negative_of_fixed_local_sections
+    (π : X ⟶ Spec (CommRingCat.of L)) (dim : ℕ)
+    [IsProper π] {J I : Type} [Fintype I] (U : J → X.Opens) [∀ j, Nonempty (U j)]
+    (g : X ⟶ projective I) [IsClosedImmersion (prod.lift π g)]
+    (idx : J → live g) (sub : ∀ j, U j ≤ projectiveOpen g (idx j)) (i : J) {l : ℕ}
+    (d : Fin l ≃ live g) (D : X.Modules) (can : fixedCanonical π D)
+    (f : ∀ i, SheafOfModules.over D (U i) ≅ SheafOfModules.unit _)
+    (cover : iSup U = ⊤) (hp : ∀ i, genericPoint X ∈ U i)
+
+    (e : ℕ) (he : 0 < e) {n : ℕ} (overlap : J → Query L (Fin n))
+    (left right fi fj : J → Fin n)
+    (passed : ∀ j, Query.holds id (sectionGlueSingle (overlap j) (left j)
+      (right j) (fi j) (fj j)) (Fin.elim0 : Fin 0 → Ω))
+    {m c : ℕ} (z : Fin c → L)
+    (E : List (Formula K (Fin m ⊕ Fin c))) (w : Formula K (Fin m ⊕ Fin c))
+    (hit : Query.holds id (sectionPointQuery E w) (algebraMap L Ω ∘ z))
+    (data : letI := baseField π
+            let A := fun k => imageRing π (U k)
+            let h := fun k => pivots g (idx k)
+            let t := Classical.choose (atlas_frame_normalize_of_iso U D f hp i h)
+            ∃ (a : ∀ j, A j) (x : Fin m → A i) (ι : X.functionField →ₐ[L] T),
+                Algebra.adjoin L (Set.range x) = ⊤ ∧ relations x (E.map (specializeGraphParameter z)) ∧
+                a i = chartExpression x (specializeGraphParameter z w) ∧
+                ∀ j, ∃ y : Fin n → T, Query.holds id (overlap j) y ∧
+                  y (left j) = ι (a j : X.functionField) ∧ y (right j) = ι (a i : X.functionField) ∧
+                  y (fi j) = ι (chartFactor h t (-1,e) i) ∧ y (fj j) = ι (chartFactor h t (-1,e) j)) :
+    NegativeSectionProof π dim := by
+  letI := baseField π
+  let frames := atlas_frame_normalize_of_iso U D f hp i (fun j => pivots g (idx j))
+  let t := Classical.choose frames
+  have norm := Classical.choose_spec frames
+  obtain ⟨a,x,ι,full,rel,eq,hg⟩ := data
+  obtain ⟨v,hv⟩ := sectionPointEval z E w x full rel hit
+  have hm := sectionGlueQuery (fun k => imageRing π (U k)) (fun k => pivots g (idx k))
+    t (-1,e) ι i a overlap left right fi fj
+    (fun j => sectionGlueTransfer _ _ _ _ _ _ (passed j)) hg
+  exact negative_of_local_evaluation (Ω := Ω) π dim U g idx t i d D can f cover hp norm
+    ι.toRingHom e he ⟨projective_tuple_regular π U g idx sub t d,a,v,by rw [eq]; exact hv,hm⟩
+#print axioms negative_of_fixed_local_sections
+end Q473Plus.Effect.Payload.GeometricFamily.Ranked.ChildTags

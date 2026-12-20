@@ -1,0 +1,2 @@
+import TowerPeriod26JoinIndex
+#print axioms Q473Plus.Cad.period26_geometric_index
