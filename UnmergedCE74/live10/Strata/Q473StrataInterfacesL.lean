@@ -1,0 +1,53 @@
+import Q473StrataLiftJ
+import CommonChartGood
+import AtlasStrat23SameCut
+import AtlasStrat23ReadyTable
+import AtlasStrat23ConsGood
+import AtlasStrat23LeafHit
+import AtlasStrat23OneCut
+import AtlasStrat23Support
+import CommonBranchStrata
+namespace Q473Plus.Effect.FiniteProof
+open Extend19 Leaf19 Payload Degree SearchProgramRoot Extend19 Payload.GeometricFamily
+variable {I : Type} [DecidableEq I] (F : ℕ → Type) [∀ n, Field (F n)] [∀ n, NumberField (F n)] [∀ n, Encodable (F n)] [∀ n, DecidableEq (F n)] [Encodable I] [Fintype I]
+    (J : I → Type) [∀ i, Finite (J i)] [∀ i, DecidableEq (J i)]
+    (E : ∀ i, List (EquationCode (J i))) (D : ℕ) (c : ℕ → F 0)
+    [∀ i, Encodable (J i)] (cs : ∀ n, ℕ → F n) (f : ∀ n, F n →+* F (n+1)) (N : ℕ → ℕ)
+    {p r : WidthKey I D → ℕ}
+    (eB : ∀ x : WidthKey I D, baseIndex x ≃ Fin (p x))
+    (eX : ∀ x : WidthKey I D, pointIndex J x ≃ Fin (r x))
+    (z : ∀ n, F n) (P : ℕ → Coeff) (rep : ∀ n, Payload.Represents (P n) (z n))
+    (cross : wideNode J D → Instruction (ℕ ⊕ wideNode J D) → ℕ → Bool)
+
+    [DecidableEq (wideNode J D)] [Encodable (wideNode J D)]
+    {x : WidthKey I D}
+open Strat22 Strat23Support
+set_option maxHeartbeats 2400000
+local notation "tabOK" => (fun w : wideNode J D => Good (Strat23Support.tableFamily J F cs f N w))
+local notation "tabRank" => (fun w : wideNode J D => size (Strat23Support.tableFamily J F cs f N w))
+local notation "dispatchT" => (inputDispatch J E D (wideStart J))
+local notation "readyT" => Preparation (rootCheck dispatchT (wideRules J D
+    (wideInsideCheck J D eB eX F cs f N z P rep) cross))
+    (entryGood dispatchT tabOK) (entryRank dispatchT tabRank)
+
+open MvPolynomial
+set_option backward.isDefEq.respectTransparency false
+theorem interfacesSplitSupport21 (n : ℕ)
+    (L G : List (EquationCode (baseIndex x ⊕ pointIndex J x)))
+    (b q : EquationCode (baseIndex x ⊕ pointIndex J x))
+    (par : tabOK ⟨x,n,L,G⟩)
+    (outside : tabOK ⟨x,n,q :: b :: L,G⟩)
+    (inside : tabOK ⟨x,n,b :: L,q :: G⟩)
+    (baseDrop : (tabRank ⟨x,n,q :: b :: L,G⟩).2 < (tabRank ⟨x,n,L,G⟩).2)
+    (fibreDrop : (tabRank ⟨x,n,b :: L,q :: G⟩).1 < (tabRank ⟨x,n,L,G⟩).1) :
+    readyT (tabRank ⟨x,n,L,G⟩) (.inr ⟨x,n,b :: L,G⟩) := by
+  let c := layerCoeff F cs f N n
+  have lex := closedPrefixLex (L.map (decodeEquation c))
+    [decodeEquation c q, decodeEquation c b] (G.map (decodeEquation c)).prod
+    outside par baseDrop
+  apply wideCut F J D cs f N eB eX z P rep cross (x := x) (n,b :: L,G) q
+  · exact .lower _ outside lex
+  · exact .lower _ inside (Prod.Lex.left _ _ fibreDrop)
+
+#print axioms interfacesSplitSupport21
+end Q473Plus.Effect.FiniteProof

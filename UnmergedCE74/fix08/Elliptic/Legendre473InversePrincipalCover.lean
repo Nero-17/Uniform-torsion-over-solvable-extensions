@@ -52,8 +52,12 @@ theorem finite_pair_principal_cover (P : PrimeSpectrum sumPairRing) :
       have sy := kill _ hy
       rw [inversePairDX, map_sub, sub_eq_zero] at dx
       rw [sumPairDen, map_add, add_comm, add_eq_zero_iff_eq_neg] at sy
-      have hchar : CharZero (sumPairRing ⧸ I) := CharZero.of_injective_algebraMap
-        (algebraMap ℚ (sumPairRing ⧸ I)).injective
+      letI : CharZero (sumPairRing ⧸ I) := by
+        constructor
+        intro m n h
+        apply (Nat.cast_injective (R := ℚ))
+        apply (algebraMap ℚ (sumPairRing ⧸ I)).injective
+        simpa only [map_natCast] using h
       rcases inverse_denominator_ne (p (x false)) (q (x false)) (p (y false))
           (q (y false)) (finite_relation p) dx sy with h | h
       · left
