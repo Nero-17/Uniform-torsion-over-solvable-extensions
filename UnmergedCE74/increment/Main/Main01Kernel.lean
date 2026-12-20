@@ -1,4 +1,4 @@
-import Q473Plus.Effect.DivisionField
+import MetricTorsion
 
 namespace Q473Plus.Effect.RankTables
 open Q473.Main Q473.Variety Q473.ModelBridge Q473.PrimeBridge
@@ -14,7 +14,7 @@ theorem division_two_kernel_difference {n : ℕ}
     rw [← mul_smul, ← pow_succ]
     exact x.property
   rw [smul_sub, ← map_nsmul, sub_eq_zero]
-  exact fix ⟨_, h⟩
+  exact fix ⟨(2 : ℕ) • x.val, h⟩
 
 theorem division_two_kernel_elementary {n : ℕ} (hn : 0 < n)
     (σ τ : A.Points ≃+ A.Points)
