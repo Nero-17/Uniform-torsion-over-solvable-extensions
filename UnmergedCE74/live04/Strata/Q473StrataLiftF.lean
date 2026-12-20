@@ -1,0 +1,47 @@
+import Q473StrataLiftE
+namespace Q473Plus.Effect.FiniteProof.Lift19
+open IntermediateField Atlas Atlas.Query Extend19 Payload Leaf19
+set_option maxHeartbeats 1800000
+variable {I : Type} (J : I → Type) {D : ℕ}
+    (F : ℕ → Type) [∀ t, Field (F t)] [∀ t, NumberField (F t)]
+    [∀ t, Encodable (F t)] [∀ t, DecidableEq (F t)]
+    (cs : ∀ t, ℕ → F t) (f : ∀ t, F t →+* F (t+1)) (N : ℕ → ℕ)
+    {r : I → ℕ} (e : ∀ i, J i ≃ Fin (r i))
+    (x : WidthKey I D) (a : wideTables J x)
+local notation "𝓘" => equationIdeal21 J F cs f N e x a
+local notation "𝓢" => (MvPolynomial (Fin (bSize x + pSize J e x)) (F (Prod.fst a)) ⧸ 𝓘)
+local notation "φₑ" => baseCoordinates21 J F cs f N e x a
+local notation "𝓡" => RingHom.range φₑ
+variable [Ideal.IsPrime 𝓘]
+local notation "𝓚" => FractionRing 𝓡
+local notation "𝓛" => FractionRing 𝓢
+variable [CharZero 𝓚] [Algebra 𝓚 𝓛] [Algebra.EssFiniteType 𝓚 𝓛]
+
+theorem fractionRead21 [∀ i, DecidableEq (J i)] (ξ : ∀ t, F t) (P : ℕ → Coeff)
+    (rep : ∀ t, Payload.Represents (P t) (ξ t)) (hc : ∀ t, Function.Surjective (cs t))
+    (comm : ∀ p : 𝓡, algebraMap 𝓚 𝓛 (algebraMap 𝓡 𝓚 p) =
+      algebraMap 𝓢 𝓛 (p : 𝓢))
+    : ∃ z : algebraicClosure 𝓚 𝓛, 𝓚⟮z⟯ = ⊤ ∧
+    ∃ (A B : MvPolynomial (Fin (bSize x + pSize J e x)) (F a.1))
+      (b : EquationCode (baseIndex x ⊕ pointIndex J x)),
+      Ideal.Quotient.mk 𝓘 B ≠ 0 ∧ z.val * algebraMap 𝓢 𝓛 (Ideal.Quotient.mk 𝓘 B) = algebraMap 𝓢 𝓛 (Ideal.Quotient.mk 𝓘 A) ∧
+      MvPolynomial.rename (fullEquiv J e x) (decodeEquation (layerCoeff F cs f N a.1) b) = B ∧
+      let v : wideTables J x := (a.1,a.2.1,b::a.2.2)
+      let g := graphPoly21 (fullEquiv J e x) (v.2.1.map (decodeEquation (layerCoeff F cs f N a.1)))
+        (v.2.2.map (decodeEquation (layerCoeff F cs f N a.1))) A B
+      let dst := dst21 (targetEquiv21 J e x) g
+      ∃ t : Pair21 (bSize x + 1) (pSize J e x),
+        t.1.map (decodeEquation (layerCoeff F cs f N a.1)) = dst.1 ∧
+        t.2.map (decodeEquation (layerCoeff F cs f N a.1)) = dst.2 ∧
+        ∃ j d : ℕ,
+          read21 J F cs f N e ξ P rep ⟨x,v⟩ j =
+            some (d,⟨.inr (bSize x + 1,pSize J e x),a.1,t⟩) ∧
+          Branches19Tables (wideOccurs J F cs f N) ⟨x,v⟩ d
+            ⟨.inr (bSize x + 1,pSize J e x),a.1,t⟩ := by
+  letI : Algebra 𝓡 𝓛 := ((algebraMap 𝓢 𝓛).comp (algebraMap 𝓡 𝓢)).toAlgebra
+  letI : IsScalarTower 𝓡 𝓢 𝓛 := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  letI : IsScalarTower 𝓡 𝓚 𝓛 := IsScalarTower.of_algebraMap_eq fun p => (comm p).symm
+  exact rangeRead21 J F cs f N e x a ξ P rep (K := 𝓚) (L := 𝓛) hc
+
+#print axioms fractionRead21
+end Q473Plus.Effect.FiniteProof.Lift19

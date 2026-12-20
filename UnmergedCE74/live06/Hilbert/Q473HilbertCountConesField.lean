@@ -1,0 +1,96 @@
+import Q473HilbertConesBijective
+import Q473HilbertDominantField
+import HilbertSmoothClassified
+import ClassDominant
+import ClassPurity
+import CommonChartCount
+import HilbertChartScoped
+namespace Q473Plus.Effect.Payload
+open TopologicalSpace CategoryTheory CategoryTheory.Limits AlgebraicGeometry Atlas Atlas.Query
+open UniformBombieriLang.BirationalTypes
+
+open Q473Plus.Effect.FiniteProof GeometricFamily GeometricFamily.Ranked Degree
+set_option maxHeartbeats 7500000
+
+open GeometricFamily.Ranked.ChildTags
+theorem hilbert_smooth_classified_count_cones_field {K : Type} [Field K] [NumberField K] [Algebra K ℂ] [Encodable K] [DecidableEq K]
+    {X Y : Scheme.{0}} [IsReduced X] [IsIntegral Y]
+    (U : X.OpenCover.{0}) (p : X ⟶ Spec (.of K)) (q : Y ⟶ Spec (.of K))
+    [IsSeparated p] [QuasiCompact p] [LocallyOfFiniteType p]
+    [IsSeparated q] [Smooth q] (refs : SchemeCitations)
+    {Z : Scheme.{0}} (H : FineHilbertRepresentation q) (u : Z ⟶ Y)
+    (families : ∀ i, H.Family (U.f i ≫ p))
+    (g₀ : X ⟶ Y) (localMaps : ∀ i, U.f i ≫ g₀ = H.maps U p families i)
+    (pureDim : ∀ Z W : irreducibleComponents X,
+      topologicalKrullDim Z.val = topologicalKrullDim W.val)
+    (generic : ∀ Z : irreducibleComponents X, ∃ z : X, IsGenericPoint z Z.val)
+    [LocallyOfFiniteType g₀]
+    [∀ Z : irreducibleComponents X, QuasiSober Z.val]
+    [∀ y : Y, QuasiSober (closure ({y} : Set Y))]
+    [Algebra K Y.functionField]
+    (targetDim : ∃ n : ℕ, Algebra.trdeg K Y.functionField = n ∧
+      topologicalKrullDim (closure ({genericPoint Y} : Set Y)) = n)
+    (fields : ∀ W : irreducibleComponents X, ∀ w : X, IsGenericPoint w W.val →
+      g₀ w = genericPoint Y → ∃ (B : Scheme.{0}) (_ : IsIntegral B),
+        ∃ _ : Algebra K B.functionField, Nonempty (Y.functionField →ₐ[K] B.functionField) ∧
+        ∃ m : ℕ, Algebra.trdeg K B.functionField = m ∧ topologicalKrullDim W.val = m)
+    (dropDim : ∀ y : Y, y ≠ genericPoint Y →
+      topologicalKrullDim (closure ({y} : Set Y)) <
+        topologicalKrullDim (closure ({genericPoint Y} : Set Y))) 
+    (α : K) (field : Coeff) (rep : Payload.Represents field α)
+    {n : ℕ} (valid : Query K (Fin n)) (orbit : Query K (Fin n ⊕ Fin n))
+    (D : PresentationCode K n) (ok : Query.checkOrbit (fieldDecision decideAtlas α field rep) 1 valid orbit D = true)
+    (ambient : ℕ) (chartsData : ∀ (L : Type) [Field L] [IsAlgClosed L] [Algebra K L],
+      Nonempty (HilbertChartCones (L := L) H u U p families ambient valid orbit D))
+    [Fintype U.I₀] [∀ i, IsAffine (U.X i)]
+    (degree : ℕ)
+    (solvers : primeSolverReference) (ext : NormalizedExtension)
+    (geometry : ∀ {X : Scheme.{0}} [IsIntegral X] (t : X ⟶ Spec (CommRingCat.of ℂ))
+      [Smooth t] [IsProper t] {I : Type} [Fintype I] (g : X ⟶ projective I)
+      [IsClosedImmersion (prod.lift t g)], schnellOnModel t)
+    (gt : ∀ i, ∀ {M : Type} [Field M] [Algebra ℂ M]
+      (ι : K →+* ℂ) (y : algebraPoints (MvPolynomial.map ι '' hilbertEquations (hilbertChartEquations U p i)) M),
+      GeneralType ℂ (IntermediateField.adjoin ℂ (Set.range y.val)))
+    (ref : SimmonsTowsner (AlgebraicClosure K))
+    (complexRef : SimmonsTowsner ℂ)
+    (empty : ∀ {L : Type} [Field L] [NumberField L] {Y : Scheme.{0}}
+      (t : Y ⟶ Spec (CommRingCat.of L)), emptyLogReference t)
+    (charts : ∀ (d : Ranked K) (m : ℕ),
+      GeometricallyIntegral d.family.π → SmoothOfRelativeDimension m d.family.π →
+      ComplexPromised d → IsIntegral d.family.B → LocallyOfFiniteType d.family.t →
+      Smooth d.family.t → GeometricallyIntegral d.family.t → 0 < m → (∃ b, d.family.valid b) →
+      ChildTags.DominantChartInput d) :
+    ∃ b : U.I₀ → ℕ → ℕ,
+      (∀ i e, 1 ≤ e → e ≤ degree → Tree (cutRanked (hilbertEquations (hilbertChartEquations U p i)) e) (b i e)) ∧
+    ∃ g : X ⟶ Y, (∀ i, U.f i ≫ g = H.maps U p families i) ∧ g ≫ q = p ∧ IsIso g ∧
+      ∀ (L : Type) [Field L] [Algebra K L] [FiniteDimensional K L],
+        Module.finrank K L ≤ degree →
+        ∀ (W : Type) (_ : W ↪ H.Family (Spec.map (CommRingCat.ofHom (algebraMap K L)))),
+          Finite W ∧ Nat.card W ≤ ∑ i, degreeMaximum degree (b i) := by
+  have base : g₀ ≫ q = p := by
+    apply U.hom_ext
+    intro i
+    rw [← Category.assoc, localMaps i, H.maps_base U p families i]
+  have bij : Function.Bijective g₀ :=
+    hilbert_chart_cones_bijective U p q H u families α field rep valid orbit D ok
+      ambient chartsData g₀ localMaps base
+  haveI : IsIntegral X :=
+    hilbert_integral_of_dominant_field (k := K) g₀ bij pureDim generic targetDim fields dropDim
+  obtain ⟨b,trees,g,hg,hbase,iso,count⟩ := hilbert_smooth_classified_count
+    U p q refs H u families α field rep valid orbit D ok ambient chartsData degree
+    solvers ext geometry gt ref complexRef empty charts
+  have eq : g = g₀ := by
+    apply U.hom_ext
+    intro i
+    exact (hg i).trans (localMaps i).symm
+  subst g
+  exact ⟨b,trees,g₀,localMaps,hbase,iso,count⟩
+
+#print axioms hilbert_smooth_classified_count_cones_field
+end Q473Plus.Effect.Payload
+
+
+
+
+
+
