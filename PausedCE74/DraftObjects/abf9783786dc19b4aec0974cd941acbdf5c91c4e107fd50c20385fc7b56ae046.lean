@@ -1,0 +1,32 @@
+import TateNative67Free
+namespace Q473Plus.TateQuotient48
+open Q473Plus.Regular80F7
+variable {G R : Type} [Group G] [Fintype G] [CommRing R] (ρ : G →* (R ≃+* R))
+
+theorem invariantProduct74 (z : R) (s : G) :
+    ρ s (∏ t : G, ρ t z) = ∏ t : G, ρ t z := by
+  rw [map_prod]
+  calc
+    _ = ∏ t : G, ρ (s * t) z := by
+      apply Finset.prod_congr rfl
+      intro t _
+      rw [map_mul]
+      rfl
+    _ = ∏ t : G, ρ t z := Equiv.prod_comp (Equiv.mulLeft s) (fun t => ρ t z)
+
+theorem localUnits74 {I S : Type} [Fintype I] [CommRing S]
+    (j : R →+* S) (d : I → R)
+    (unit : IsUnit (j (∏ t : G, ρ t (∏ i, d i)))) :
+    ∀ i, IsUnit (j (d i)) := by
+  classical
+  rw [map_prod] at unit
+  rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ (1 : G))] at unit
+  have hu := (isUnit_mul.mp unit).1
+  rw [map_one ρ] at hu
+  change IsUnit (j (∏ i, d i)) at hu
+  rw [map_prod] at hu
+  intro i
+  rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i)] at hu
+  exact (isUnit_mul.mp hu).1
+
+end Q473Plus.TateQuotient48

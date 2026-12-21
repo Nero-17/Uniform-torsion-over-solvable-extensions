@@ -1,0 +1,98 @@
+import ITatePadic
+import Mathlib
+
+namespace Q473Plus.Cad
+
+open Q473.ITateProd
+
+variable {M : Type*} [AddCommGroup M] [Module ℤ_[3] M]
+
+private theorem tateThreeDeep2970 (f : M ≃ₗ[ℤ_[3]] M)
+    (deep : ∀ x, ∃ y, f x - x = (3 : ℕ) • (f y - y))
+    (sep : ∀ x : M, (∀ k : ℕ, ∃ y, x = (3 ^ k : ℕ) • y) → x = 0) :
+    f = 1 := by
+  apply LinearEquiv.ext
+  intro x
+  apply sub_eq_zero.mp
+  apply sep
+  intro k
+  induction k generalizing x with
+  | zero => exact ⟨f x - x, by simp⟩
+  | succ k ih =>
+    obtain ⟨y, hy⟩ := deep x
+    obtain ⟨z, hz⟩ := ih y
+    exact ⟨z, by rw [hy, hz, pow_succ', mul_smul]⟩
+
+private theorem tateThreePow2970 (f : M ≃ₗ[ℤ_[3]] M)
+    (red : ∀ x, ∃ y, f x = x + (3 : ℕ) • y) (n : ℕ) (x : M) :
+    (∃ z, (f ^ n) x = x + (3 : ℕ) • z) ∧
+    ∃ y, (f ^ n) x - x = n • (f x - x) + (3 : ℕ) • (f y - y) := by
+  induction n with
+  | zero => exact ⟨⟨0, by simp⟩, ⟨0, by simp⟩⟩
+  | succ n ih =>
+    obtain ⟨⟨z, hz⟩, y, hy⟩ := ih
+    rw [pow_succ']
+    change (∃ w, f ((f ^ n) x) = x + (3 : ℕ) • w) ∧
+      ∃ w, f ((f ^ n) x) - x = (n+1) • (f x - x) + (3 : ℕ) • (f w - w)
+    constructor
+    · obtain ⟨w, hw⟩ := red x
+      exact ⟨w + f z, by rw [hz, map_add, map_nsmul, hw, smul_add]; abel⟩
+    · refine ⟨y + z, ?_⟩
+      rw [add_smul, one_smul, add_assoc, ← add_assoc (n • (f x - x))]
+      rw [map_add f y z]
+      have he : (3 : ℕ) • z = n • (f x - x) + (3 : ℕ) • (f y - y) := by
+        rw [← hy, hz]
+        abel
+      rw [hz, map_add, map_nsmul]
+      calc
+        _ = (f x - x) + (3 : ℕ) • (f z - z) + (3 : ℕ) • z := by abel
+        _ = _ := by rw [he]; abel
+
+private theorem tateThreeRigidAux2970
+    (cancel : ∀ x : M, (3 : ℕ) • x = 0 → x = 0)
+    (sep : ∀ x : M, (∀ k : ℕ, ∃ y, x = (3 ^ k : ℕ) • y) → x = 0)
+    (n : ℕ) (hn : 0 < n) (f : M ≃ₗ[ℤ_[3]] M) (hf : f ^ n = 1)
+    (red : ∀ x, ∃ y, f x = x + (3 : ℕ) • y) : f = 1 := by
+  induction n using Nat.strong_induction_on generalizing f with
+  | h n ih =>
+    by_cases h : n % 3 = 0
+    · have hcube : (f ^ (n / 3)) ^ 3 = 1 := by
+        rw [← pow_mul, show n / 3 * 3 = n by omega, hf]
+      have hthird : f ^ (n / 3) = 1 := by
+        apply tateThreeDeep2970 _ _ sep
+        intro x
+        let g := f ^ (n / 3)
+        obtain ⟨y, hy⟩ := (tateThreePow2970 f red (n / 3) x).1
+        obtain ⟨z, hz⟩ := (tateThreePow2970 f red (n / 3) y).1
+        change g x = x + (3 : ℕ) • y at hy
+        change g y = y + (3 : ℕ) • z at hz
+        have he : g (g (g x)) = x := by
+          change (g ^ 3) x = x
+          rw [show g ^ 3 = 1 from hcube]
+          rfl
+        refine ⟨-(y + z), ?_⟩
+        change g x - x = (3 : ℕ) • (g (-(y + z)) - -(y + z))
+        apply sub_eq_zero.mp
+        apply cancel
+        calc
+          _ = g (g (g x)) - x := by
+            simp only [hy, hz, map_add, map_neg, map_nsmul]
+            abel
+          _ = 0 := sub_eq_zero.mpr he
+      exact ih (n / 3) (by omega) (by omega) f hthird red
+    · obtain ⟨q, hq⟩ : ∃ q : ℕ, f ^ (3 * q + 1) = 1 := by
+        by_cases h1 : n % 3 = 1
+        · exact ⟨n / 3, by rw [show 3 * (n / 3) + 1 = n by omega, hf]⟩
+        · exact ⟨(n+n) / 3, by rw [show 3 * ((n+n) / 3) + 1 = n+n by omega,
+            pow_add, hf, one_mul]⟩
+      apply tateThreeDeep2970 _ _ sep
+      intro x
+      obtain ⟨y, hy⟩ := (tateThreePow2970 f red (3*q+1) x).2
+      rw [hq, LinearEquiv.one_apply, sub_self, add_smul, one_smul, mul_smul] at hy
+      refine ⟨-(q • x + y), ?_⟩
+      rw [map_neg, map_add, map_nsmul]
+      calc
+        _ = (f x - x) + 0 := (add_zero _).symm
+        _ = _ := by rw [hy]; abel
+
+end Q473Plus.Cad

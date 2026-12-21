@@ -1,0 +1,70 @@
+import Q473VolumeEnvelopeProduct
+import Q473VolumeEnvelopeLower
+import Q473VolumeSharpExactSheetPeak
+open AlgebraicGeometry Module Filter Topology Q473Plus.Volume.Cartier
+namespace Q473Plus.Cad
+set_option maxHeartbeats 3000000
+theorem volume_envelope_all_multiples {J : Type} [Fintype J]
+    (Q : ℕ) (hQ : 0 < Q)
+    (r : ℕ) (q : J → Polynomial ℝ) (intersection : J → ℝ)
+    (lead : ∀ i, (r.factorial : ℝ) * (q i).coeff r = intersection i)
+    {S : ℕ → J → Type} [∀ n i, Fintype (S n i)]
+    (marked : ∀ n i, S n i → Prop) [∀ n i, DecidablePred (marked n i)]
+    (d : ℕ → ℕ)
+    {A B : ℕ → ℕ → Type} [∀ n k, AddCommGroup (A n k)] [∀ n k, Module ℂ (A n k)]
+    [∀ n k, FiniteDimensional ℂ (A n k)]
+    [∀ n k, AddCommGroup (B n k)] [∀ n k, Module ℂ (B n k)]
+    (res : ∀ n k, A n k →ₗ[ℂ] B n k)
+    (bd : ∀ i, (q i).natDegree ≤ r)
+    (ray : ℕ → ℕ → J → ℕ)
+    (cost : ∀ n k, finrank ℂ (LinearMap.range (res n k)) ≤
+      ∑ i, (Q*k) * ray n k i)
+    (localBound : ∀ n i, ∃ E : Polynomial ℝ, E.degree < (r : WithBot ℕ) ∧
+      ∀ᶠ k in atTop, (ray n k i : ℝ) ≤
+        ((Finset.univ.filter (marked n i)).card : ℝ) * (q i).eval ((Q*k : ℕ) : ℝ) + E.eval ((Q*k : ℕ) : ℝ))
+    (Z : ℕ → Scheme.{0}) [∀ n, AlgebraicGeometry.IsIntegral (Z n)]
+    [∀ n, Algebra ℂ (Z n).functionField]
+    (generic : ∀ n k, A n k →ₗ[ℂ] (Z n).functionField)
+    (faithful : ∀ n k, Function.Injective (generic n k))
+    {c : ℝ} (hc : 0 < c)
+    {G : ℕ → Type} [∀ k, AddCommGroup (G k)] [∀ k, Module ℂ (G k)]
+    {R : ℕ → ℕ → Type} [∀ n k, AddCommGroup (R n k)] [∀ n k, Module ℂ (R n k)]
+    [∀ k, FiniteDimensional ℂ (G k)] [∀ n k, FiniteDimensional ℂ (R n k)]
+    {K : Type} [Field K] [Algebra ℂ K] [∀ n, Module K (Z n).functionField] [∀ n, IsScalarTower ℂ K (Z n).functionField]
+    (coeff : ∀ k, G (Q*k) →ₗ[ℂ] K) (hcoeff : ∀ k, Function.Injective (coeff k))
+
+    (basis : ∀ n, Fin (d n) → (Z n).functionField)
+    (indep : ∀ n, LinearIndependent K (basis n))
+    (cut : ∀ n k, G (Q*k) →ₗ[ℂ] R n k)
+    (products : ∀ n, ∀ᶠ k in atTop, ∀ i (a : LinearMap.ker (cut n k)),
+      ∃ v, generic n k v = coeff k a.val • basis n i)
+    (cutPoly : ℕ → Polynomial ℝ) (cutDegree : ∀ n, (cutPoly n).natDegree ≤ r)
+    (cutUpper : ∀ n, ∀ᶠ k in atTop, (finrank ℂ (R n k) : ℝ) ≤
+      (cutPoly n).eval ((Q*k : ℕ) : ℝ))
+    (upperSpace : ℕ → Type) [∀ k, AddCommGroup (upperSpace k)]
+    [∀ k, Module ℂ (upperSpace k)] [∀ k, FiniteDimensional ℂ (upperSpace k)]
+    (embed : ∀ᶠ k in atTop, ∃ f : G (Q*k) →ₗ[ℂ] upperSpace k, Function.Injective f)
+    (poly : Polynomial ℝ) (polyDegree : poly.natDegree ≤ r + 1)
+    (hilbert : ∀ᶠ k in atTop, (finrank ℂ (upperSpace k) : ℝ) = poly.eval ((Q*k : ℕ) : ℝ))
+    (big : ∀ N : ℕ, ∃ k ≥ N, c ≤ ((r+1).factorial : ℝ) / ((Q*k : ℕ) : ℝ)^(r+1) *
+      finrank ℂ (G (Q*k)))
+    (f : ℕ → ℕ → ℝ)
+    (dim : ∀ n k, ((r+1).factorial : ℝ) / ((Q*k : ℕ) : ℝ)^(r+1) *
+      finrank ℂ (LinearMap.ker (res n k)) ≤ f n ((Q*k)))
+    (hne : ∀ n, {x : ℝ | ∀ᶠ j in atTop, f n j ≤ x}.Nonempty) :
+    ∀ n, (d n : ℝ) * volumeMultiplePeak r Q (fun j => finrank ℂ (G j)) - ((r+1 : ℕ) : ℝ) *
+      (∑ i, intersection i * ((Finset.univ.filter (marked n i)).card : ℝ)) ≤
+        sInf {x : ℝ | ∀ᶠ j in atTop, f n j ≤ x} := by
+  classical
+  have hm := volume_multiple_cofinal Q hQ
+  obtain ⟨_, ψ, hψ, main⟩ := volume_exact_multiple_limit r Q hQ G upperSpace
+    embed poly polyDegree hilbert hc big
+  have lower := volume_envelope_product Z generic faithful d (G := fun k => G (Q*k))
+    (R := R) (K := K) coeff hcoeff basis indep cut products
+  have small := fun n => volume_cut_upper_zero hm r (cutPoly n) (cutDegree n)
+    (fun k => finrank ℂ (R n k)) (cutUpper n)
+  exact volume_envelope_lower r q intersection lead marked d (fun k => Q*k) ψ
+    hψ.tendsto_atTop res hm bd ray cost localBound _ f (G := fun k => G (Q*k)) (R := R)
+    lower small main dim hne
+#print axioms volume_envelope_all_multiples
+end Q473Plus.Cad

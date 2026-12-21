@@ -1,0 +1,77 @@
+import UniformDecoded43
+import InnerPathParentNative42
+namespace Q473Plus.Effect.FiniteProof
+open Extend19 Leaf19 Payload Degree SearchProgramRoot Payload.GeometricFamily
+variable {I : Type} [DecidableEq I] (F : ℕ → Type) [∀ n, Field (F n)] [∀ n, NumberField (F n)] [∀ n, Encodable (F n)] [∀ n, DecidableEq (F n)] [Encodable I] [Fintype I]
+    (J : I → Type) [∀ i, Finite (J i)] [∀ i, DecidableEq (J i)]
+    (E : ∀ i, List (EquationCode (J i))) (D : ℕ) (c : ℕ → F 0)
+    [∀ i, Encodable (J i)] (f : ∀ n, F n →+* F (n+1)) (N : ℕ → ℕ)
+    {p r : WidthKey I D → ℕ}
+    (eB : ∀ x : WidthKey I D, baseIndex x ≃ Fin (p x))
+    (eX : ∀ x : WidthKey I D, pointIndex J x ≃ Fin (r x))
+    (z : ∀ n, F n) (P : ℕ → Coeff) (rep : ∀ n, Payload.Represents (P n) (z n))
+    (cross : wideNode J D → Instruction (ℕ ⊕ wideNode J D) → ℕ → Bool)
+
+    [DecidableEq (wideNode J D)] [Encodable (wideNode J D)]
+    {x : WidthKey I D}
+open Strat22 Strat23Support
+
+open MvPolynomial
+set_option backward.isDefEq.respectTransparency false
+open Topology TopologicalSpace
+open Payload.GeometricFamily.Ranked Payload.GeometricFamily.Ranked.ChildTags
+set_option maxHeartbeats 1800000
+open CategoryTheory AlgebraicGeometry
+local notation "dispatch42" => inputDispatch J E D (wideStart J)
+local notation "verify42" => rootCheck dispatch42 (wideRules J D
+  (wideInsideCheck J D eB eX F (PathScalars40.scalars F) f N z P rep) cross)
+local notation "good42" => entryGood dispatch42 (fun w : wideNode J D =>
+  Good (Strat23Support.tableFamily J F (PathScalars40.scalars F) f N w))
+local notation "rank42" => entryRank dispatch42 (fun w : wideNode J D =>
+  size (Strat23Support.tableFamily J F (PathScalars40.scalars F) f N w))
+
+theorem innerPathDimension45 (n : ℕ)
+    (L G : List (EquationCode (baseIndex x ⊕ pointIndex J x)))
+    [IsDomain (MvPolynomial (Option (baseIndex x ⊕ pointIndex J x)) (F n) ⧸
+      Strat23Support.chartIdeal (L.map (decodeEquation (layerCoeff F (PathScalars40.scalars F) f N n)))
+        (G.map (decodeEquation (layerCoeff F (PathScalars40.scalars F) f N n))).prod)]
+    {limit : ℕ × ℕ}
+    (atParent : limit = entryRank ((inputDispatch J E D (wideStart J))) ((fun w : wideNode J D => size (Strat23Support.tableFamily J F (PathScalars40.scalars F) f N w))) (.inr ⟨x,n,L,G⟩))
+    (root : Ranked (F n)) (A : ∀ a : Ranked (F n), ∀ j, Option (SeedAtlas a j))
+    (path : BranchPath) (m i : ℕ) (ok : atlasTest A (pathFamily root A path) m i = true)
+    (ha : AtlasLocal (pathFamily root A path))
+    (eqn : (pathFamily root A path).family = Strat23Support.chartFamily (L.map (decodeEquation (layerCoeff F (PathScalars40.scalars F) f N n))) (G.map (decodeEquation (layerCoeff F (PathScalars40.scalars F) f N n))).prod)
+    (dense : Dense (Strat23Support.chartFamily (L.map (decodeEquation (layerCoeff F (PathScalars40.scalars F) f N n))) (G.map (decodeEquation (layerCoeff F (PathScalars40.scalars F) f N n))).prod).base) :
+    let a := pathFamily root A path
+    let U := inv (a.family.powers.q 0) ⁻¹' (atlasStage A a m i).V 0
+    let V := Eq.mp (congrArg (fun H : GeometricFamily (F n) => Set ↥H.B) eqn) U
+    let es := L.map (decodeEquation (layerCoeff F (PathScalars40.scalars F) f N n))
+    let gs := G.map (decodeEquation (layerCoeff F (PathScalars40.scalars F) f N n))
+    let H := Strat23Support.chartFamily es gs.prod
+    ∀ [IsIntegral H.B] [NoetherianSpace ↥H.B] [NoetherianSpace ↥H.X]
+      (W : H.B.Opens), genericPoint H.B ∈ W → W.carrier ⊆ V →
+    ∀ h : MvPolynomial (baseIndex x ⊕ pointIndex J x) (F n),
+    let O := (PrimeSpectrum.basicOpen (Ideal.Quotient.mk (Strat23Support.chartIdeal es gs.prod)
+          (rename some h))).carrier
+    complementDimension38 H O (genericPoint H.B) < (size H).1.pred →
+    (∀ Z : Set ↥H.B, IsClosed Z → IsIrreducible Z →
+      ∃ U : Set ↥H.B, IsOpen U ∧ (Z ∩ U).Nonempty ∧
+        ∀ u ∈ U ∩ Z, ∀ v ∈ U ∩ Z, complementDimension38 H O u = complementDimension38 H O v) →
+    ∃ b : EquationCode (baseIndex x ⊕ pointIndex J x),
+    decodeEquation (layerCoeff F (PathScalars40.scalars F) f N n) b = h ∧
+    (Preparation verify42 good42 rank42 limit (.inr ⟨x,n,L,b :: G⟩) →
+    (∀ y, good42 y → Prod.Lex (· < ·) (· < ·) (rank42 y) limit →
+      CanPost (parseCode verify42) y) →
+    CanPost (parseCode verify42) (.inr ⟨x,n,L,G⟩)) := by
+  intro a U V es gs H hi nb nx W hw sub h O drop seed
+  obtain ⟨R,hr,le,hits⟩ := uniformDecoded43 es gs h W hw drop seed
+  obtain ⟨s,q,inside,_,_,encoded⟩ := innerPathParentNative42
+    (F := F) (J := J) (D := D) (E := E) (f := f) (N := N) (eB := eB)
+    (eX := eX) (z := z) (P := P) (rep := rep) (cross := cross) (x := x)
+    n L G atParent root A path m i ok ha eqn dense R.carrier R.isOpen
+    ⟨genericPoint H.B,hr⟩ (fun _ t => sub (le t))
+  obtain ⟨b,hb,_,finish⟩ := encoded h
+  exact ⟨b,hb,finish (hits s inside)⟩
+
+#print axioms innerPathDimension45
+end Q473Plus.Effect.FiniteProof

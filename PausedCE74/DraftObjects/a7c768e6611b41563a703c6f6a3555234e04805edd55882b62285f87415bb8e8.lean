@@ -1,0 +1,98 @@
+import Q473VolumeGroupedSheetPushHalf
+import Q473VolumeCenterCycleGlue
+import Q473VolumeTensorCenters
+open Filter Topology AlgebraicGeometry Module Q473Plus.Volume Q473Plus.Volume.Cartier
+namespace Q473Plus.Cad
+set_option maxHeartbeats 4000000
+
+open scoped Classical
+open Fin.CommRing in
+theorem volume_tensor_sheet_push_half {ι I : Type} [Fintype ι]
+    {D : ℕ → Type} [∀ n, Fintype (D n)] [∀ n, Nonempty (D n)]
+    {P : Type} [Group P]
+    (ρ : ι → P) (eps : ι → ℝ) (pos : ∀ i, 0 < eps i)
+    (σ : ∀ n, ι → Equiv.Perm (D n))
+    (null : ∀ i k, ρ i ^ (k : ℕ) ≠ 1 → Tendsto (fun n =>
+      ((fixedSheets (σ n i) k).card : ℝ) / Fintype.card (D n)) atTop (𝓝 0))
+    {Comp : ℕ → ι → Type} [∀ n i, Fintype (Comp n i)]
+    (e : ∀ n i, Comp n i → ℕ) [∀ n i x, NeZero (e n i x)]
+    {R K : ι → Type} [∀ i, CommRing (R i)] [∀ i, Field (K i)]
+    [∀ i, Algebra (R i) (K i)] [∀ i, Algebra (R i) ℂ]
+    {M U L : ∀ n i, Comp n i → Type}
+    [∀ n i c, CommRing (M n i c)] [∀ n i c, Algebra (R i) (M n i c)]
+    [∀ n i c, AddCommGroup (U n i c)] [∀ n i c, Module (K i) (U n i c)]
+    
+    [∀ n i c, Fintype (TensorProduct (R i) ℂ (M n i c) →ₐ[ℂ] ℂ)] [∀ n i c, Fintype (L n i c)]
+    (basis : ∀ n i c, Module.Basis (L n i c) (R i) (M n i c))
+    (fgen : ∀ n i c, TensorProduct (R i) (K i) (M n i c) ≃ₗ[K i] U n i c)
+    (separate : ∀ n i c (u : TensorProduct (R i) ℂ (M n i c)), (∀ p : TensorProduct (R i) ℂ (M n i c) →ₐ[ℂ] ℂ, p u = 0) → u = 0)
+    (center : ∀ n i, D n → Σ c, (TensorProduct (R i) ℂ (M n i c) →ₐ[ℂ] ℂ))
+    (localChart : ∀ n i c (a : TensorProduct (R i) ℂ (M n i c) →ₐ[ℂ] ℂ),
+      Fin (e n i c) ≃ {s // center n i s = ⟨c,a⟩})
+    (turn : ∀ n i c a j, σ n i (localChart n i c a j).val =
+      (localChart n i c a (j+1)).val)
+    (r q : ℕ) (hq : 0 < q) {φ : ℕ → ℕ} (hφ : StrictMono φ)
+    (Y : ℕ → ∀ j, Resolution I j)
+    [∀ n k, FiniteDimensional ℂ (Y n (q * k)).regular]
+    (Z : ℕ → Scheme.{0}) [∀ n, AlgebraicGeometry.IsIntegral (Z n)]
+    [∀ n, Algebra ℂ (Z n).functionField]
+    {J : ℕ → Type} [∀ n, Finite (J n)]
+    (W : ∀ n, J n → (Z n).Opens) [∀ n j, Nonempty (W n j)]
+    [∀ n j, Algebra ℂ Γ(Z n, W n j)]
+    (hZ : ∀ n j (z : ℂ), (Z n).germToFunctionField (W n j)
+      (algebraMap ℂ Γ(Z n, W n j) z) = algebraMap ℂ (Z n).functionField z)
+    (w : ∀ n, ℕ → J n → (Z n).functionFieldˣ) (x : ∀ n, ι → ∀ j, Γ(Z n, W n j))
+    {A : ℕ → ℕ → Type} [∀ n k, AddCommGroup (A n k)] [∀ n k, Module ℂ (A n k)]
+    [∀ n k, FiniteDimensional ℂ (A n k)]
+    (chart : ∀ n k j, A n k →ₗ[ℂ] Γ(Z n, W n j))
+    (generic : ∀ n k, A n k →ₗ[ℂ] (Z n).functionField)
+    (matching : ∀ n k t j, genericSection (Z n) (W n) (w n k) j (hZ n j)
+      (chart n k j t) = generic n k t)
+    (hg : ∀ n k, Function.Injective (generic n k))
+    (extension : ∀ n k, ↥(markedCoefficientSpace (Z n) (W n) (hZ n) (w n k) (q * k) (x n))
+      →ₗ[ℂ] (Y n (q * k)).regular)
+    (he : ∀ n k, Function.Injective (extension n k))
+    (hx : ∀ n v i, x n v i ≠ 0)
+    [∀ n v i, IsNoetherianRing (Fibre (x n v) i)]
+    (B : ∀ n k v, BoundaryAtlas (chart n k) (x n v) (q * k))
+    [∀ n k v, FiniteDimensional ℂ (B n k v).sections]
+     (boundary : ι → Polynomial ℝ) (intersection : ι → ℝ)
+    (bd : ∀ i, (boundary i).natDegree ≤ r)
+    (lead : ∀ i, (r.factorial : ℝ) * (boundary i).coeff r = intersection i)
+    (error : ℕ → ι → Polynomial ℝ)
+    (small : ∀ j i, (error j i).degree < (r : WithBot ℕ))
+    (hilbert : ∀ n i, ∀ᶠ k in atTop, (finrank ℂ (B n k i).sections : ℝ) =
+      ((∑ y ∈ discMarked (ρ i) (eps i) (e n i), e n i y * finrank (K i) (U n i y) : ℕ) : ℝ) * (boundary i).eval ((q * k : ℕ) : ℝ) + (error n i).eval ((q * k : ℕ) : ℝ))
+    (C : ℕ → ℝ) (base : ℕ → ℕ)
+    (err : ∀ n, ∀ᶠ k in atTop,
+      |(finrank ℂ (A n k) : ℝ) - (Fintype.card (D n) : ℝ) * base (q * k)| ≤
+      (Fintype.card (D n) : ℝ) * (C n * ((q * k : ℕ) : ℝ)^r))
+    {c : ℝ} (hc : 0 < c)
+    (peak : Tendsto (fun k => (base (q * φ k) : ℝ) /
+      ((q * φ k : ℕ) : ℝ)^(r+1)) atTop (𝓝 c))
+    (T : ℕ → ℕ → Type) [∀ n k, AddCommGroup (T n k)] [∀ n k, Module ℂ (T n k)]
+    [∀ n k, FiniteDimensional ℂ (T n k)]
+    (embed : ∀ n, ∀ᶠ k in atTop, ∃ f : ↥(Y n (q * k)).regular →ₗ[ℂ] T n k,
+      Function.Injective f)
+    (p : ℕ → Polynomial ℝ) (degree : ∀ n, (p n).natDegree ≤ r + 1)
+    (value : ∀ n, ∀ᶠ k in atTop, (finrank ℂ (T n k) : ℝ) =
+      (p n).eval ((q * k : ℕ) : ℝ)) :
+    0 < ((r+1).factorial : ℝ) * c / 2 ∧ ∀ᶠ n in atTop,
+      ENNReal.ofReal (((r+1).factorial : ℝ) * c / 2) ≤
+      limsup (fun j => ENNReal.ofReal
+        (((r+1).factorial : ℝ) / (j : ℝ)^(r+1) * finrank ℂ (Y n j).regular /
+          (Fintype.card (D n) : ℝ))) atTop := by
+  let O := fun n i c => (TensorProduct (R i) ℂ (M n i c) →ₐ[ℂ] ℂ)
+  have count : ∀ n i c, Fintype.card (O n i c) = finrank (K i) (U n i c) :=
+    fun n i c => volume_tensor_center_count (basis n i c) (fgen n i c)
+      (separate n i c)
+  have glue := fun n i => volume_center_cycle_glue (O n i) (e n i) (σ n i)
+    (center n i) (localChart n i) (turn n i)
+  let cycles := fun n i => Classical.choose (glue n i)
+  have advance := fun n i => (Classical.choose_spec (glue n i)).2
+  exact volume_grouped_sheet_push_half (Comp := Comp) ρ eps pos σ null e
+    (fun n i c => finrank (K i) (U n i c)) O count cycles advance r q hq hφ Y Z W hZ w x
+    chart generic matching hg extension he hx B boundary intersection bd lead error small
+    hilbert C base err hc peak T embed p degree value
+
+end Q473Plus.Cad

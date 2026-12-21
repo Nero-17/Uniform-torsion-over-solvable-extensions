@@ -1,0 +1,52 @@
+import Tate80F5
+
+namespace Q473Plus.Effect.RankTables
+open Q473.Main Q473.ModelBridge Q473.DepthBridge Q473.PrimeBridge Q473.Variety
+
+variable {K : Type} [Field K] (A : AbelianVariety K) {r : ℕ}
+local notation "V" => (Fin r → ZMod 3)
+local notation "Frame" => (V ≃+ ↥(division A.Points 3))
+
+def change84G5 (x : Frame) (g : AddAut V) : Frame := g.trans x
+
+theorem uniqueChange84G5 (x y : Frame) :
+    ∃! g : AddAut V, change84G5 A x g = y := by
+  refine ⟨y.trans x.symm, ?_, ?_⟩
+  · ext v
+    exact x.apply_symm_apply (y v)
+  · intro g hg
+    apply AddEquiv.ext
+    intro v
+    apply x.injective
+    exact (congrArg (fun z : Frame => z v) hg).trans (x.apply_symm_apply (y v)).symm
+
+theorem orbit84G5 (x : Frame) : Function.Bijective (change84G5 A x) := by
+  constructor
+  · intro g h eq
+    apply AddEquiv.ext
+    intro v
+    exact x.injective (congrArg (fun z : Frame => z v) eq)
+  · intro y
+    exact (uniqueChange84G5 A x y).exists
+
+variable {Y B : Type*} (q : Y → B) (b : B)
+    (t : Y → AddAut V → Y) (stable : ∀ y g, q (t y g) = q y)
+    (x : Frame) (f : Frame → Y) (over : ∀ a, q (f a) = b)
+    (hy : Function.Bijective (fun g : AddAut V =>
+      (⟨t (f x) g, (stable (f x) g).trans (over x)⟩ : {y : Y // q y = b})))
+    (hf : ∀ a g, f (change84G5 A a g) = t (f a) g)
+
+include stable over hy hf in
+theorem fiber84G5 :
+    ∃ u : Frame ≃ {y : Y // q y = b},
+      (∀ a, (u a).val = f a) ∧
+      (∀ a, u.symm ⟨f a, over a⟩ = a) ∧
+      (∀ g, u.symm ⟨t (f x) g, (stable (f x) g).trans (over x)⟩ = g.trans x) := by
+  let u := quotientFiber80F5 q b (change84G5 A) t stable x f over (orbit84G5 A x) hy hf
+  refine ⟨u, fun _ => rfl, fun a => u.symm_apply_apply a, ?_⟩
+  intro g
+  apply u.injective
+  rw [u.apply_symm_apply]
+  exact Subtype.ext (hf x g).symm
+
+end Q473Plus.Effect.RankTables
