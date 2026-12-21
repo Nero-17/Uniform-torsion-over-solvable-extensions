@@ -7,7 +7,7 @@ namespace Q473Plus.Cad
 same homomorphism as on the marking. No surjectivity onto the frame group is needed. -/
 theorem regular_free_marking2970
     {K L G X : Type} [Field K] [Field L] [Algebra K L] [Infinite K]
-    [Finite (L ≃ₐ[K] L)] [Group G]
+    [FiniteDimensional K L] [Group G]
     (χ : (L ≃ₐ[K] L) →* G) (inj : Function.Injective χ)
     (frame : G ≃ X) (gal : (L ≃ₐ[K] L) → X → X)
     (transport : ∀ σ g, gal σ (frame g) = frame (χ σ * g)) :
@@ -35,3 +35,4 @@ theorem regular_free_marking2970
       rw [← ha.1, transport, mul_one]
 
 end Q473Plus.Cad
+

@@ -5,14 +5,14 @@ namespace Q473Plus.Cad
 /-- All linear frames are allowed. No alternating form is fixed on the source. -/
 theorem all_linear_frames2970
     {K L V W : Type} [Field K] [Field L] [Algebra K L] [Infinite K]
-    [Finite (L ≃ₐ[K] L)] [AddCommGroup V] [AddCommGroup W]
+    [FiniteDimensional K L] [AddCommGroup V] [AddCommGroup W]
     [Module (ZMod 3) V] [Module (ZMod 3) W]
     (e : V ≃ₗ[ZMod 3] W)
     (ρ : (L ≃ₐ[K] L) →* (W ≃ₗ[ZMod 3] W)) (faithful : Function.Injective ρ) :
     ∃ u : (V ≃ₗ[ZMod 3] W) → (V ≃ₗ[ZMod 3] V) → L,
       Function.Injective u ∧
-      (∀ x h j, u (h.trans x) j = u x (h * j)) ∧
-      (∀ σ x j, u (x.trans (ρ σ)) j = σ (u x j)) ∧
+      (∀ (x : V ≃ₗ[ZMod 3] W) (h j : V ≃ₗ[ZMod 3] V), u (h.trans x) j = u x (h * j)) ∧
+      (∀ σ (x : V ≃ₗ[ZMod 3] W) j, u (x.trans (ρ σ)) j = σ (u x j)) ∧
       (∀ σ, ∃! a : V ≃ₗ[ZMod 3] V, e.trans (ρ σ) = a.trans e ∧
         ∀ j, σ (u e j) = u e (a * j)) := by
   let frame : (V ≃ₗ[ZMod 3] V) ≃ (V ≃ₗ[ZMod 3] W) :=
@@ -49,3 +49,4 @@ theorem all_linear_frames2970
     exact h
 
 end Q473Plus.Cad
+

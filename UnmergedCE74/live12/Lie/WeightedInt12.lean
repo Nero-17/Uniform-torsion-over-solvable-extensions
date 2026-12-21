@@ -12,8 +12,8 @@ theorem weighted_int12 {n r k : ℕ} {d : Fin n → ℕ}
     (Q : Matrix (Σ i, Fin (m i) × Fin (d i)) (Fin r) ℂ)
     (hPQ : P * Q = 1) (hQP : Q * P = 1)
     (act : ∀ (x : ∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ)
-      (j : Fin n) (r : Fin (m j)) (k : Fin (d j)) (a : Fin r),
-      (ρ x * P) a ⟨j,r,k⟩ = ∑ l, P a ⟨j,r,l⟩ * x j l k)
+      (j : Fin n) (u : Fin (m j)) (k : Fin (d j)) (a : Fin r),
+      (ρ x * P) a ⟨j,u,k⟩ = ∑ l, P a ⟨j,u,l⟩ * x j l k)
     (U V : Matrix (Fin r) (Fin r) ℂ) (inv : V * U = 1)
     (b : Module.Basis (Fin k) ℂ (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ))
     {R H : Type} [Ring R] [AddCommGroup H]
@@ -37,3 +37,4 @@ theorem weighted_int12 {n r k : ℕ} {d : Fin n → ℕ}
   rw [hz, map_zero]
 
 end Q473Plus.Effect.RankTables
+

@@ -14,7 +14,7 @@ theorem twoOpenRelativeDimension {k : Type} [Field k] (a b z : Ranked k)
   obtain ⟨i,hi,_⟩ := twoOpenRebaseIso a.family U b.family e V
   rw [ez, ← hi]
   exact MorphismProperty.cancel_left_of_respectsIso
-    (P := @SmoothOfRelativeDimension m) i.hom _
+    (P := fun {_ _ : Scheme.{0}} f => SmoothOfRelativeDimension m f) i.hom _
 
 theorem twoOpenRelativeDimensionFromPatch {k : Type} [Field k]
     (a b z : Ranked k) (U : a.family.B.Opens)
@@ -32,3 +32,4 @@ theorem twoOpenRelativeDimensionFromPatch {k : Type} [Field k]
 
 #print axioms twoOpenRelativeDimensionFromPatch
 end Q473Plus.Effect.Payload.GeometricFamily.Ranked
+
