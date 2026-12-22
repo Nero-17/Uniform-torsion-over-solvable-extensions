@@ -1,0 +1,54 @@
+import Q473Plus.Effect.FourthPowerPrimary
+import Q473Plus.Effect.MetricTables
+import Q473Plus.Effect.VolumeBridge
+set_option maxHeartbeats 2400000
+set_option synthInstance.maxHeartbeats 250000
+open Q473Plus.Exact Q473Plus.Exact.Words
+namespace Q473Plus.Effect.RankTables
+open Q473.Main Q473.ModelBridge Q473.DepthBridge Q473.Variety Q473.PrimeBridge
+open Q473.Fields Q473Plus.Lie Q473Plus.Lie.Greenberg CornerTransport
+open Q473Plus.Lie.Grid.Model
+open Q473.Division Q473.GroupTheory Q473.Rank
+
+theorem metric_primary {g d : ℕ} (theory : ∀ r, Decomposition r) (mb : SectionTheorem)
+    (analytic : GeometricUniformisation) (ss : GroundSemisimplicity)
+    (poincare : PoincareDecomposition) (quotients : FiniteEtaleQuotients)
+
+    (count : ℕ → ℕ → ℕ)
+    (positive : ∀ a b, ∀ j : ProductEntry a b, 0 < j.variety.dim →
+      ∃ (B : AbelianVariety j.K) (_ : B.dim = j.variety.dim)
+        (P : BinaryProduct j.variety B) (W : FinitePower P.variety 4),
+        ∃ (k : ℕ) (_ : k ≤ 4*W.variety.dim^2)
+          (pair : ↥(groundOrder W.variety) →+ ↥(groundOrder W.variety) →+ ℤ)
+          (v : Fin k → ↥(groundOrder W.variety)) (len : ↥(groundOrder W.variety) → ℝ),
+          (∀ x, pair x x = 0 → x = 0) ∧
+          (∀ x, ∃ n : ℤ, n ≠ 0 ∧ ∃ c : Fin k → ℤ, n • x = ∑ i, c i • v i) ∧
+          (∀ c : Fin k → ℤ, (∑ i, c i • v i) = 0 → c = 0) ∧
+          (∀ x, 0 ≤ len x) ∧ (∀ x y, |(pair x y : ℝ)| ≤ len x * len y) ∧
+          (∀ x y, len (x*y) ≤ len x * len y) ∧
+          (∀ i, len (v i) ≤ Coleman.shortCap W.variety.dim (count W.variety.dim b)))
+    (had : ∀ k r, ∀ w : Fin r → MetricSpaceOf k (EuclideanSpace ℝ (Fin r)),
+        Real.sqrt |(Matrix.gram ℝ w).det| ≤ ∏ i, ‖w i‖)
+    (mink : ∀ k r, MinkowskiSecondCube r (MetricSpaceOf k (EuclideanSpace ℝ (Fin r))))
+    (p h : ℕ) [Fact p.Prime] (ref : FreeLieReferences p) :
+    let rank := fourthRank (fun m _ => 4*m^2)
+    let tables := fourthTables (metricTables count)
+    let families := fun a b => cornerCatalog (rank a b) (tables a b)
+    let ranks := fun a b => (families a b).sup Sigma.fst
+    let slices := fun a b => tableSlice (families a b)
+    let D := catalogDisc (ranks g (d * 3 ^ ((2*g)^4))) (2*g) (slices g (d * 3 ^ ((2*g)^4)))
+    let C := catalogDegree (fun a b => ranks (2*a) b) (fun a b => slices (2*a) b)
+    Primary g d p h (Q473Plus.Lie.Grid.Model.primaryExponent theory mb C D g d h p) := by
+
+
+
+  intro rank tables
+  apply fourth_power_primary theory mb analytic ss poincare quotients rank tables _
+    (fun k r => volume_of_hadamard_minkowski (had k r) (mink k r)) p h ref
+  apply all_metric_tables (analytic_from_geometric_uniformisation analytic).1 ss count
+  intro a b j hj
+  obtain ⟨B,hB,P,W,k,hk,pair,v,len,pos,full,ind,nn,cs,mul,short⟩ := positive a b j hj
+  exact ⟨B,hB,P,W,k,hk,short_catalog pair v pos full ind len nn cs mul _ short⟩
+end Q473Plus.Effect.RankTables
+
+

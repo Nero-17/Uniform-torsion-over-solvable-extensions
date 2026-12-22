@@ -1,0 +1,76 @@
+import TowerEnd24Count
+import MetricFixedClassCount
+open Q473.Main Q473.ModelBridge Q473.DepthBridge Q473.PrimeBridge Q473.Variety
+open Q473Plus.Effect.RankTables
+open CategoryTheory AlgebraicGeometry
+namespace Q473Plus.Effect.FiniteProof
+open Project19 Atlas Atlas.Query
+open Payload Leaf19 Degree SearchProgramRoot Extend19 Payload.GeometricFamily
+variable {I : Type} [DecidableEq I] (F : ℕ → Type) [∀ n, Field (F n)] [∀ n, NumberField (F n)] [∀ n, Encodable (F n)] [∀ n, DecidableEq (F n)] [Encodable I] [Fintype I]
+    (J : I → Type) [∀ i, Finite (J i)] [∀ i, DecidableEq (J i)]
+    (E : ∀ i, List (EquationCode (J i))) (D : ℕ) (c : ℕ → F 0)
+    [∀ i, Encodable (J i)] (cs : ∀ n, ℕ → F n) (f : ∀ n, F n →+* F (n+1)) (batch : ∀ n, (ℕ → F n) → List (CutPlan J D))
+    {r : I → ℕ} (e : ∀ i, J i ≃ Fin (r i))
+    (z : ∀ n, F n) (P : ℕ → Coeff) (rep : ∀ n, Payload.Represents (P n) (z n))
+local notation "tables" => (fun n c => plannedCells J D (batch n c))
+local notation "N" => reserve J D F cs f tables
+
+set_option maxHeartbeats 3600000
+theorem tower24_fixed_class_count
+    (result : ∀ a : wideNode J D, ℕ → Option (CutResult (F a.2.1)))
+    (safe : ∀ a t j (p : Query (F a.2.1) (Fin j)), result a t = some ⟨j,p⟩ →
+      ∀ v : Fin j → F a.2.1,
+        ¬ holds id p (algebraMap (F a.2.1) (AlgebraicClosure (F a.2.1)) ∘ v))
+    (zero : cs 0 = scalarValue c) (l : List I) (allI : ∀ i, i ∈ l)
+    (good : wideNode J D → Prop) (rank : wideNode J D → ℕ × ℕ)
+    (strata : ∀ x (a : wideTables J x), good ⟨x,a⟩ →
+      ∃ qs, (⟨⟨x,a⟩,qs⟩ : CutPlan J D) ∈ batch a.1 (layerCoeff F cs f N a.1) ∧ ∀ v ∈ wideCells J D (x := x) qs a,
+        wideTableZero J D F cs f N x v ∨
+        (good ⟨x,v⟩ ∧ Prod.Lex (· < ·) (· < ·) (rank ⟨x,v⟩) (rank ⟨x,a⟩)) ∨
+        ∃ k u, ∃ w : DiagramData J F u, ∃ cert b fs, 
+          (u = ⟨x,v.1+k,v.2⟩ ∨
+           ∃ l, (Lift19.out21 J e x (v.1+k,v.2) l).2 = u ∧
+             ∀ q ∈ Lift19.tests21 J F cs f N e x (v.1+k,v.2) l,
+               holds id q (Empty.elim : Empty → AlgebraicClosure (F (v.1+k)))) ∧
+          (b,fs) = (w.first,w.children) ∧ result u cert = some ⟨w.rank,w.outside⟩ ∧ (w.diagram cs f N).tests.Valid fs.length ∧
+          good b ∧ (rank b).1 ≤ (rank ⟨x,a⟩).1 ∧ (rank b).2 < (rank ⟨x,a⟩).2 ∧
+          ∀ y ∈ fs, good y ∧ (rank y).1 < (rank ⟨x,a⟩).1)
+    {Y : Scheme.{0}} (q : Y ⟶ Spec (.of (F 0))) (H : FineHilbertRepresentation q)
+    (atlas : ∀ (L : Type) [Field L] [Algebra (F 0) L] [FiniteDimensional (F 0) L],
+      Module.finrank (F 0) L ≤ D →
+      ∃ chart : (Σ i, points {p | p ∈ (E i).map (decodeEquation c)} L) → markedPoints q L,
+        Function.Surjective chart)
+    (initial : ∀ x, good (wideStart J (inputChoice J E D x))) :
+    letI := wideDecidableEq J D
+    letI := wideEncodable J D
+    let proj := (
+               let data := fun (a : wideNode J D) (t : ℕ × ℕ) => decodeData J F baseEquiv (pointEquiv J e) a t.1
+               letI := wideDecidableEq J D
+               letI := wideEncodable J D
+               Project19.read (currentTest F z P rep (fun a : wideNode J D => a.2.1) (fun a _ _ t => (data a t).diagram cs f N) (matchTrace (fun a t => ((data a t).first,(data a t).children)) (fun a t => agreesCut (data a t).rank (data a t).outside (result a t.2)))))
+    let roots := (labels l D).map (Sum.inl : ℕ → ℕ ⊕ wideNode J D)
+    let verify := rootCheck (inputDispatch J E D (wideStart J)) (wideRules J D (wideInsideCheck J D baseEquiv (pointEquiv J e) F cs f N z P rep) (geometricRules proj (Lift19.read21 J F cs f N e z P rep (D := D))))
+    let run := fun n => post (parseCode verify) ((Encodable.decode (α := List ℕ) n).getD []) []
+    ∃ n, (∀ x ∈ roots, x ∈ (run n).map Prod.fst) ∧
+      (∀ k < n, ¬ (∀ x ∈ roots, x ∈ (run k).map Prod.fst)) ∧
+      ∀ {K : Type} [Field K] [NumberField K] (X : AbelianVariety K)
+        (level : ℕ) [NeZero level] (d r0 : ℕ) (W : Type),
+        d*((level^r0)^(level^r0)) ≤ D →
+        (↥(division X.Points level) ≃ (Fin r0 → ZMod level)) →
+        Module.finrank ℚ K ≤ d →
+        (∀ x : ↥(division X.Points level),
+          IsOpen {a : Field.absoluteGaloisGroup K | a • x.val = x.val}) →
+        MetricFixedClassification X level H W →
+        Finite W ∧ Nat.card W ≤ batchProgramBound (batchRoot (I := I) Sum.inl D) D (run n) := by
+  letI := wideDecidableEq J D
+  letI := wideEncodable J D
+  obtain ⟨n, hit, least, count⟩ := tower24_hilbert_count F J E D c cs f batch e z P rep
+    result safe zero l allI good rank strata q H atlas initial
+  refine ⟨n, hit, least, ?_⟩
+  intro K _ _ X level _ d r0 W le equiv small cont classify
+  apply metric_fixed_class_count X level H W equiv small cont classify
+  intro M _ _ _ hM
+  exact count M (hM.trans le)
+
+#print axioms tower24_fixed_class_count
+end Q473Plus.Effect.FiniteProof

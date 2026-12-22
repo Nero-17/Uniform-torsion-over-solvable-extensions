@@ -1,0 +1,59 @@
+import CommonSourceReduced
+import CommonTupleGen
+import Q473Plus.Effect.FiniteRelations
+import CommonCheckedDescent
+import CommonDecided
+import AtlasRecursiveGeometry
+namespace Q473Plus.Effect.Payload.GeometricFamily.Ranked.ChildTags
+open Q473Plus.Effect.FiniteProof
+open CategoryTheory.Limits CategoryTheory AlgebraicGeometry Atlas Atlas.Query
+variable {K Ω : Type} [Field K] [NumberField K] [Encodable K] [DecidableEq K]
+  [Field Ω] [Algebra K Ω] [IsAlgClosed Ω] {a : Ranked K} {n c m b : ℕ}
+set_option maxHeartbeats 1500000
+set_option synthInstance.maxSize 4200
+
+attribute [local instance] SeedAtlas.ringR SeedAtlas.domainR SeedAtlas.alg
+theorem powerMap_generated (model : Query K (Fin c)) (z : Fin c → Ω)
+    (E : List (Formula K (Fin b ⊕ Fin c))) (w : Formula K (Fin b ⊕ Fin c))
+    (C : SeedAtlas a n)
+    (base : C.chart ≫ (a.family.powers.q n ≫ a.family.t) =
+      Spec.map (CommRingCat.ofHom (algebraMap K C.R)))
+    (x : Fin m → C.R) (hx : Algebra.adjoin K (Set.range x) = ⊤)
+    (P : List (Formula K (Fin m))) (hp : relations x P) (f : Formula K (Fin (m+c)))
+    (G : Fin b → Formula K (Fin (m+1) ⊕ Fin c))
+    (cov : coversPatch model (basicPatch E w) (vanishes (sourceParamTable P f)) (graphEqs G) z)
+    (total : mapsToTarget (vanishes E) (vanishes (sourceParamTable P f)) (graphEqs G) z)
+    (ref : SimmonsTowsner (AlgebraicClosure K))
+    (realize : ∀ (L : IntermediateField K (AlgebraicClosure K)) [NumberField L]
+      [FiniteDimensional K L] [DecidableEq L] [Encodable L] (y : Fin c → L),
+      Query.holds id model (fun i => (y i : AlgebraicClosure K)) →
+      ∃ (H : Fin b → List (Formula L (Fin b))) (i : Fin b)
+        (α : L) (field : Coeff) (rep : Payload.Represents field α) (ticket : ℕ),
+        equationAtlasCheck (fieldDecision decideAtlas α field rep) H ticket = true ∧
+        H i = E.map (specializeGraphParameter y) ∧ i ∈ liveIndices H ∧
+          emptyLogReference (equationBase H) ∧
+          ∃ dim : ℕ, 0 < dim ∧ topologicalKrullDim (equationTarget H) = dim ∧
+            ∀ [inst : IsIntegral (equationTarget H)], ∃ D, fixedCanonical (equationBase H) D ∧
+              ratioDimension (equationBase H) D = dim) :
+    AtlasPowerMap a := by
+  classical
+  let F := sourceParamTable P f
+  let q := regularGraph model (basicPatch E w) (vanishes E) (vanishes F) (graphEqs G)
+  obtain ⟨u,hu⟩ := Degree.lefschetz_tuple q z
+    ((regularGraph_spec model (basicPatch E w) (vanishes E) (vanishes F) (graphEqs G) z).mpr ⟨cov,total⟩)
+  let L := IntermediateField.adjoin K (Set.range u)
+  obtain ⟨nf,_,y,hy⟩ := Degree.lefschetz_field (K := K) u
+  letI : NumberField L := nf
+  letI : FiniteDimensional K L := IntermediateField.finiteDimensional_adjoin
+    (fun _ _ => Algebra.IsIntegral.isIntegral _)
+  letI : Countable L := Function.Injective.countable (NumberField.integralBasis L).repr.injective
+  letI : Encodable L := Encodable.ofCountable _
+  have check : Query.holds id q (fun i => (y i : AlgebraicClosure K)) := by rwa [funext hy]
+  have ok := (regularGraph_spec model (basicPatch E w) (vanishes E) (vanishes F) (graphEqs G) _).mp check
+  obtain ⟨H,i,α,field,rep,t,h,eq,live,empty,d,pos,dim,gen⟩ := realize L y ok.1.1
+  obtain ⟨Q,hQ⟩ := Payload.finite_relations (K := K) y
+  exact powerMap_source_reduced model y H i α field rep ref t h E w F G
+    ((closeParams_spec (Ω := AlgebraicClosure K) α field rep y q).mpr check) eq live
+    C base x hx (Degree.tuple_generates u y hy) P Q hp hQ f rfl empty pos dim gen
+#print axioms powerMap_generated
+end Q473Plus.Effect.Payload.GeometricFamily.Ranked.ChildTags

@@ -1,0 +1,25 @@
+import CommonSeedAvoid
+namespace Q473Plus.Effect.Payload.GeometricFamily.Ranked.ChildTags
+open CategoryTheory AlgebraicGeometry Atlas
+attribute [local instance] SeedAtlas.ringR SeedAtlas.domainR SeedAtlas.alg SeedAtlas.openChart
+variable {K Ω : Type} [Field K] [NumberField K] [DecidableEq K] [Encodable K]
+    [Field Ω] [Algebra K Ω] [IsAlgClosed Ω] {a : Ranked K} {n : ℕ} (C : SeedAtlas a n)
+
+set_option synthInstance.maxSize 4500
+set_option maxHeartbeats 1800000
+theorem checkedAvoid (machine : Nat.Partrec.Code) (solver : Input × ℤ →. Cut)
+    (impl : Implements machine solver) (generate : ℕ → Option RawRequest)
+    (safe : ∀ v req, generate v = some req → planValid C Ω solver req)
+    (k : ℕ) (q : Query K (Fin C.m))
+    (ok : runCandidate machine (planInput generate) (compilePlan C generate) k = some q)
+    (x : Fin C.m → K) :
+    ¬ Atlas.Query.holds id (.both (patchBase C.E) q) (algebraMap K (AlgebraicClosure K) ∘ x) := by
+  obtain ⟨v,b,out,hb,ho,read⟩ := (planCandidate_exact C machine solver impl generate q).mp ⟨k,ok⟩
+  obtain ⟨p,hp,valid⟩ := (safe v b hb).2 out ho
+  have h : validPlanQuery C Ω q := (Option.some.inj (hp.symm.trans read)) ▸ valid
+  obtain ⟨_,base,U,_,_,hq,avoid⟩ := h
+  refine rationalSeedAvoid (Ω := Ω) C base q Uᶜ ?_ avoid x
+  intro y z hz
+  simpa only [Set.mem_compl_iff,not_not] using hq y z hz
+#print axioms checkedAvoid
+end Q473Plus.Effect.Payload.GeometricFamily.Ranked.ChildTags

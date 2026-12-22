@@ -1,0 +1,8 @@
+import TowerEnd24Evidence
+import TowerEnd24MetricDegree
+import TowerPeriod26JoinIndex
+import TowerPeriod26JoinTail
+import TowerPeriod26JoinImages
+#print axioms Q473Plus.Effect.RankTables.tower24_evidence_count
+#print axioms Q473Plus.Effect.RankTables.tower24_actual_metric_degree
+#print axioms Q473Plus.Cad.period26_geometric_index
