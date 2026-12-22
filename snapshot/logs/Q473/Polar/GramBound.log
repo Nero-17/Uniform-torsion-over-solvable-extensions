@@ -1,7 +1,0 @@
-$ lean -j 1 -o .lake/build/lib/lean/Q473/Polar/GramBound.olean Q473/Polar/GramBound.lean
-Q473/Polar/GramBound.lean:65:45: warning: Variable name `basis` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _basis
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`

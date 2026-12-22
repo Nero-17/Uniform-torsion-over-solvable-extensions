@@ -1,1 +1,0 @@
-$ lean -j 1 -o .lake/build/lib/lean/Q473/CountBridge/EtaleModels.olean Q473/CountBridge/EtaleModels.lean

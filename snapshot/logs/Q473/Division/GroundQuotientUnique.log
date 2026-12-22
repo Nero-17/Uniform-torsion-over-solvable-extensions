@@ -1,1 +1,0 @@
-$ lean -j 1 -o .lake/build/lib/lean/Q473/Division/GroundQuotientUnique.olean Q473/Division/GroundQuotientUnique.lean
