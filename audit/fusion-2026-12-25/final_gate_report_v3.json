@@ -1,0 +1,46 @@
+{
+  "project": "Q473 Uniform torsion over solvable extensions",
+  "version": "NeroLean Fusion",
+  "updated_utc": "2026-12-25T09:13:00.073846+00:00",
+  "coverage": {
+    "rows": 450,
+    "rc0": 450,
+    "status_ok": 450,
+    "hash_consistent": 450
+  },
+  "joint_import": {
+    "file": "/mnt/q248/q473-ce74-2114/nero14/experiment/fusion/terminal-audit/FusionJoint_imports_only.lean",
+    "build_rc": 0,
+    "build_log": "/mnt/q248/q473-ce74-2114/nero14/experiment/fusion/terminal-audit/final_joint_build_v3.log",
+    "build_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "olean_sha256": "4d3648e29f291c175a84f56528142e1a4a0df9ab29d3e5163fb0c3851dd3e99e",
+    "replay_rc": 0,
+    "replay_log": "/mnt/q248/q473-ce74-2114/nero14/experiment/fusion/terminal-audit/final_joint_replay_v5.log",
+    "replay_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "axiom_audit": {
+    "count": 82,
+    "ok": 82,
+    "sha256": "f185b8f6f26069b92ff3a3b5a6165b37ca6c422a5b41d477f4df445483ae6051"
+  },
+  "external_audit": {
+    "count": 99,
+    "resolved": 99,
+    "unresolved": [],
+    "sha256": "78c18ba0d830a6fc9bafa07d8b71a212ac836559d7da913cfcf106b8c0558b87"
+  },
+  "clean_rebuild": {
+    "directory": "/mnt/q248/q473-ce74-2114/nero14/experiment/fusion/terminal-audit/clean-rebuild-20261225a",
+    "build_rc": 0,
+    "build_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "olean_sha256": "4d3648e29f291c175a84f56528142e1a4a0df9ab29d3e5163fb0c3851dd3e99e",
+    "replay_rc": 0,
+    "replay_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source_integrity": "Formalization source unchanged. Duplicate aggregate/partition imports were removed only from the isolated joint-audit harness.",
+  "historical_status_preserved": "/mnt/q248/q473-ce74-2114/nero14/experiment/fusion/terminal-audit/status.json",
+  "index_copy": "/mnt/q248/q473-ce74-2114/nero14/experiment/fusion/terminal-audit/index_resolved_v2_final.json",
+  "index_copy_sha256": "101c9fed15eb4e8b6e0aa7cbe12de2031682f182ceee7f7bbfd8911dcebaae6e",
+  "github": "No GitHub update performed for Q473/Q484 per project rule.",
+  "all_gates_pass": true
+}

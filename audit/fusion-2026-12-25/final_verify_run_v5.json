@@ -1,0 +1,26 @@
+{
+  "started_utc": "2026-12-25T09:12:01.832167+00:00",
+  "joint_replay_log": "/mnt/q248/q473-ce74-2114/nero14/experiment/fusion/terminal-audit/final_joint_replay_v5.log",
+  "joint_replay_rc": 0,
+  "clean_replay_log": "/mnt/q248/q473-ce74-2114/nero14/experiment/fusion/terminal-audit/clean-rebuild-20261225a/final_clean_replay_v5.log",
+  "clean_replay_rc": 0,
+  "clean_olean_sha256": "4d3648e29f291c175a84f56528142e1a4a0df9ab29d3e5163fb0c3851dd3e99e",
+  "coverage": {
+    "rows": 450,
+    "rc0": 450,
+    "status_ok": 450,
+    "hash_consistent": 450
+  },
+  "axioms": {
+    "count": 82,
+    "ok": 82,
+    "sha256": "f185b8f6f26069b92ff3a3b5a6165b37ca6c422a5b41d477f4df445483ae6051"
+  },
+  "external": {
+    "count": 99,
+    "resolved": 99,
+    "unresolved": [],
+    "sha256": "78c18ba0d830a6fc9bafa07d8b71a212ac836559d7da913cfcf106b8c0558b87"
+  },
+  "ended_utc": "2026-12-25T09:12:16.056589+00:00"
+}
